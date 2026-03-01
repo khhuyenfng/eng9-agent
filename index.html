@@ -678,21 +678,10 @@ code { font-family: 'DM Mono', monospace; font-size: 0.83rem; background: rgba(2
    <button class="nav-btn" onclick="go('vocab',this)">
     <span class="nav-icon">📚</span> Từ vựng
    </button>
-   <button class="nav-btn" onclick="go('ai',this)">
-    <span class="nav-icon">🤖</span> Hỏi AI
+   <button class="nav-btn" onclick="go('mailbox',this)">
+    <span class="nav-icon">📬</span> Hòm thư
+    <span class="badge-count" id="cnt-mail">0</span>
    </button>
-  </div>
-
-  <div class="sidebar-section">
-   <div class="sidebar-label">Chủ đề ngữ pháp</div>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Câu bị động (Passive Voice)')">Passive Voice</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Câu điều kiện (Conditionals I, II)')">Conditionals</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Câu tường thuật (Reported Speech)')">Reported Speech</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Thì hiện tại hoàn thành (Present Perfect)')">Present Perfect</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Mệnh đề quan hệ (Relative Clauses)')">Relative Clauses</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Động từ nguyên mẫu và V-ing')">To-inf vs V-ing</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Câu ước (Wish sentences)')">Wish sentences</span>
-   <span class="grammar-pill" onclick="aiGrammarTopic('Modal verbs: should/must/might')">Modal verbs</span>
   </div>
  </nav>
 
@@ -859,7 +848,6 @@ code { font-family: 'DM Mono', monospace; font-size: 0.83rem; background: rgba(2
     <input type="text" id="s-hw" placeholder="VD: Làm trang 24-25 sách bài tập, học 20 từ mới...">
     <div class="btn-row">
      <button class="btn btn-primary" onclick="addSession()">💾 Lưu buổi học</button>
-     <button class="btn btn-ghost" onclick="aiSuggestFC()">🃏 AI tạo flashcard từ buổi học</button>
     </div>
     <div id="session-ai-res"></div>
    </div>
@@ -925,7 +913,6 @@ code { font-family: 'DM Mono', monospace; font-size: 0.83rem; background: rgba(2
     <textarea id="c-text" rows="4" placeholder="Em đã nắm vững cấu trúc Passive Voice... Cần luyện thêm..."></textarea>
     <div class="btn-row">
      <button class="btn btn-primary" onclick="saveComment()">💾 Lưu nhận xét</button>
-     <button class="btn btn-yellow" onclick="aiComment()">🤖 AI soạn nhận xét</button>
     </div>
     <div id="c-ai-res"></div>
    </div>
@@ -959,19 +946,22 @@ code { font-family: 'DM Mono', monospace; font-size: 0.83rem; background: rgba(2
      </div>
     </div>
     <div class="card">
-     <div class="card-head">🤖 AI tạo thẻ hàng loạt</div>
-     <label>Chủ đề / Dạng bài</label>
-     <input type="text" id="fc-ai-topic" placeholder="VD: Relative Clauses, Từ vựng Technology...">
-     <label>Số lượng thẻ</label>
-     <select id="fc-ai-num">
-      <option value="5">5 thẻ</option>
-      <option value="8" selected>8 thẻ</option>
-      <option value="10">10 thẻ</option>
-     </select>
-     <div class="btn-row">
-      <button class="btn btn-yellow" onclick="aiGenerateFC()">🚀 Tạo ngay</button>
+     <div class="card-head">💡 Gợi ý thêm thẻ nhanh</div>
+     <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">Một số chủ đề nên tạo flashcard:</p>
+     <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Passive Voice')">Passive Voice</span>
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Conditionals')">Conditionals</span>
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Reported Speech')">Reported Speech</span>
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Relative Clauses')">Relative Clauses</span>
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Wish Sentences')">Wish Sentences</span>
+      <span class="topic-chip grammar" onclick="setFC(this,'grammar','Word Forms')">Word Forms</span>
+      <span class="topic-chip vocab" onclick="setFC(this,'vocab','Technology')">Technology</span>
+      <span class="topic-chip vocab" onclick="setFC(this,'vocab','Environment')">Environment</span>
+      <span class="topic-chip vocab" onclick="setFC(this,'vocab','Community')">Community</span>
+      <span class="topic-chip skill" onclick="setFC(this,'phrase','Phrasal Verbs')">Phrasal Verbs</span>
+      <span class="topic-chip skill" onclick="setFC(this,'pronunciation','Phát âm -ed')">Phát âm -ed</span>
+      <span class="topic-chip skill" onclick="setFC(this,'pronunciation','Trọng âm')">Trọng âm</span>
      </div>
-     <div id="fc-ai-res"></div>
     </div>
    </div>
 
@@ -1031,39 +1021,42 @@ code { font-family: 'DM Mono', monospace; font-size: 0.83rem; background: rgba(2
   </div>
 
   <!-- ====== AI ====== -->
-  <div class="tab-content" id="tab-ai">
-   <h1 class="page-title">🤖 Trợ Lý AI</h1>
-   <p class="page-sub">Hỏi gì cũng được — giải thích ngữ pháp, tạo bài tập, phân tích lỗi sai...</p>
-
-   <div class="alert alert-info">
-    💡 AI được tối ưu cho <strong>Tiếng Anh lớp 9 ôn thi vào cấp 3</strong>. Hỏi về ngữ pháp, từ vựng, phát âm, hay yêu cầu tạo bài tập theo dạng đề thi mới!
-   </div>
-
-   <div class="card" style="margin-bottom:14px;">
-    <div class="card-head">⚡ Gợi ý nhanh</div>
-    <div>
-     <span class="qp-chip" onclick="setQ(this)">Giải thích Passive Voice tất cả các thì lớp 9</span>
-     <span class="qp-chip" onclick="setQ(this)">Tạo 5 câu bài tập Reported Speech dạng đề 2026</span>
-     <span class="qp-chip" onclick="setQ(this)">Từ vựng Technology + Phrasal Verbs hay gặp</span>
-     <span class="qp-chip" onclick="setQ(this)">Lỗi sai thường gặp về Word Forms (chia từ)</span>
-     <span class="qp-chip" onclick="setQ(this)">Phân biệt too/enough/so...that/such...that kèm bài tập</span>
-     <span class="qp-chip" onclick="setQ(this)">Tạo 8 câu trắc nghiệm ngữ pháp theo form đề TP.HCM 2026</span>
-     <span class="qp-chip" onclick="setQ(this)">Giải thích Causative have/get sth done kèm ví dụ</span>
-     <span class="qp-chip" onclick="setQ(this)">Các cụm từ hay gặp trong Phần C đọc điền từ</span>
-     <span class="qp-chip" onclick="setQ(this)">Quy tắc phát âm đuôi -ed và -s/es đầy đủ</span>
-     <span class="qp-chip" onclick="setQ(this)">Tạo bài đọc điền từ 80-100 chữ chủ đề Environment</span>
-     <span class="qp-chip" onclick="setQ(this)">Mệnh đề quan hệ xác định và rút gọn — so sánh</span>
-     <span class="qp-chip" onclick="setQ(this)">Hướng dẫn làm Phần D viết câu dùng cấu trúc cho sẵn</span>
-    </div>
-   </div>
+  <!-- ====== MAILBOX ====== -->
+  <div class="tab-content" id="tab-mailbox">
+   <h1 class="page-title">📬 Hòm Thư Câu Hỏi</h1>
+   <p class="page-sub">Học sinh gửi câu hỏi — giáo viên xem và trả lời</p>
 
    <div class="card">
-    <label>Câu hỏi của bạn</label>
-    <textarea id="ai-q" rows="4" placeholder="Ví dụ: Giải thích sự khác nhau giữa Present Perfect và Past Simple kèm ví dụ..."></textarea>
-    <div class="btn-row">
-     <button class="btn btn-primary" onclick="askAI()" id="ai-send-btn">🚀 Gửi câu hỏi</button>
+    <div class="card-head">✉️ Gửi câu hỏi cho giáo viên</div>
+    <div class="grid-2">
+     <div>
+      <label>Họ tên</label>
+      <input type="text" id="mail-name" placeholder="Nguyễn Văn A">
+     </div>
+     <div>
+      <label>Môn / Chủ đề</label>
+      <select id="mail-subject">
+       <option>Ngữ pháp</option>
+       <option>Từ vựng</option>
+       <option>Phát âm</option>
+       <option>Đọc hiểu</option>
+       <option>Bài tập về nhà</option>
+       <option>Khác</option>
+      </select>
+     </div>
     </div>
-    <div id="ai-main-res"></div>
+    <label>Nội dung câu hỏi</label>
+    <textarea id="mail-content" rows="4" placeholder="Em muốn hỏi về..."></textarea>
+    <div class="btn-row">
+     <button class="btn btn-primary" onclick="sendMail()">📨 Gửi câu hỏi</button>
+    </div>
+    <div id="mail-sent-msg"></div>
+   </div>
+
+   <!-- Teacher view -->
+   <div class="card">
+    <div class="card-head">👩‍🏫 Hộp thư giáo viên — Câu hỏi nhận được</div>
+    <div id="mail-list"><div class="empty">Chưa có câu hỏi nào.</div></div>
    </div>
   </div>
 
@@ -1144,6 +1137,7 @@ function go(tab, btn) {
  if (btn) btn.classList.add('active');
  if (tab === 'comments') populateDropdowns();
  if (tab === 'dashboard') renderDashboard();
+ if (tab === 'mailbox') renderMails();
 }
 
 function updateCounts() {
@@ -1153,6 +1147,9 @@ function updateCounts() {
  document.getElementById('s-sessions').textContent = S.sessions.length;
  document.getElementById('s-fc').textContent = S.flashcards.length;
  document.getElementById('s-comments').textContent = S.comments.length;
+ const unanswered = (S.mails || []).filter(m => !m.replied).length;
+ const el = document.getElementById('cnt-mail');
+ if (el) el.textContent = unanswered || '';
 }
 
 // =============================================
@@ -1197,44 +1194,85 @@ function renderSessions() {
   </div>`).join('');
 }
 
-async function aiSuggestFC() {
- const title = document.getElementById('s-title').value;
- const content = document.getElementById('s-content').value;
- if (!content) return alert('Nhập nội dung buổi học trước!');
- const el = document.getElementById('session-ai-res');
- el.innerHTML = '<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang tạo flashcard...</div></div>';
- const prompt = `Bạn là giáo viên Tiếng Anh lớp 9 Việt Nam. Dựa vào nội dung buổi học sau, tạo 6 flashcard ôn tập bằng tiếng Anh + tiếng Việt.
-Tiêu đề: ${title}
-Nội dung: ${content}
+// =============================================
+// MAILBOX
+// =============================================
+function sendMail() {
+  const name = document.getElementById('mail-name').value.trim();
+  const subject = document.getElementById('mail-subject').value;
+  const content = document.getElementById('mail-content').value.trim();
+  if (!name || !content) return alert('Điền tên và nội dung câu hỏi!');
 
-Trả về JSON array (chỉ JSON, không có gì khác):
-[{"type":"grammar","topic":"${title}","question":"...","answer":"..."},...]`;
- const text = await claude(prompt);
- try {
-  const cards = JSON.parse(text.replace(/```json|```/g,'').trim());
-  cards.forEach(c => S.flashcards.push({ id: Date.now() + Math.random(), ...c }));
-  save(); renderFC(); updateCounts();
-  el.innerHTML = `<div class="alert alert-success">✅ Đã tạo ${cards.length} flashcard từ buổi học!</div>`;
-  setTimeout(() => el.innerHTML = '', 4000);
- } catch(e) {
-  el.innerHTML = `<div class="ai-response"><div class="ai-header">🤖 Gợi ý flashcard</div>${text}</div>`;
- }
+  const mail = {
+    id: Date.now(),
+    name, subject, content,
+    date: new Date().toISOString().split('T')[0],
+    replied: false,
+    reply: ''
+  };
+  if (!S.mails) S.mails = [];
+  S.mails.unshift(mail);
+  save(); renderMails(); updateCounts();
+
+  document.getElementById('mail-name').value = '';
+  document.getElementById('mail-content').value = '';
+  document.getElementById('mail-sent-msg').innerHTML = '<div class="alert alert-success" style="margin-top:12px;">✅ Đã gửi câu hỏi! Giáo viên sẽ trả lời sớm.</div>';
+  setTimeout(() => document.getElementById('mail-sent-msg').innerHTML = '', 4000);
 }
 
-async function aiFromSession(id) {
- const session = S.sessions.find(s => s.id === id);
- if (!session) return;
- const el = document.getElementById('session-list');
- const prompt = `Tạo 5 flashcard Tiếng Anh lớp 9 từ nội dung: "${session.title}" — ${session.content}
-Trả về JSON: [{"type":"grammar","topic":"...","question":"...","answer":"..."},...]`;
- const text = await claude(prompt);
- try {
-  const cards = JSON.parse(text.replace(/```json|```/g,'').trim());
-  cards.forEach(c => S.flashcards.push({ id: Date.now() + Math.random(), ...c }));
-  save(); renderFC(); updateCounts();
-  alert(`✅ Đã tạo ${cards.length} flashcard từ buổi "${session.title}"!`);
- } catch(e) { alert('Tạo flashcard thất công. Thử lại!'); }
+function replyMail(id) {
+  const reply = document.getElementById('reply-' + id).value.trim();
+  if (!reply) return alert('Nhập nội dung trả lời!');
+  const m = S.mails.find(m => m.id === id);
+  if (m) { m.reply = reply; m.replied = true; }
+  save(); renderMails();
 }
+
+function deleteMail(id) {
+  if (!confirm('Xóa câu hỏi này?')) return;
+  S.mails = S.mails.filter(m => m.id !== id);
+  save(); renderMails(); updateCounts();
+}
+
+function renderMails() {
+  const el = document.getElementById('mail-list');
+  if (!el) return;
+  const mails = S.mails || [];
+  if (!mails.length) { el.innerHTML = '<div class="empty">Chưa có câu hỏi nào.</div>'; return; }
+  el.innerHTML = mails.map(m => `
+    <div style="background:var(--surface2);border:1px solid ${m.replied ? 'rgba(86,199,123,0.3)' : 'var(--border)'};border-radius:10px;padding:14px 16px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div>
+          <strong style="color:var(--text);">👤 ${m.name}</strong>
+          <span style="font-size:0.75rem;color:var(--accent);margin-left:8px;background:var(--tag-bg);padding:2px 8px;border-radius:10px;">${m.subject}</span>
+          <span style="font-size:0.72rem;color:var(--muted);margin-left:8px;">${fmtDate(m.date)}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:0.72rem;padding:2px 8px;border-radius:10px;${m.replied ? 'background:rgba(86,199,123,0.15);color:var(--accent3);' : 'background:rgba(245,197,66,0.15);color:var(--accent2);'}">${m.replied ? '✅ Đã trả lời' : '⏳ Chờ trả lời'}</span>
+          <button class="btn btn-red btn-sm" onclick="deleteMail(${m.id})">🗑</button>
+        </div>
+      </div>
+      <div style="font-size:0.88rem;color:var(--text);line-height:1.7;margin-bottom:10px;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:6px;">${m.content}</div>
+      ${m.replied ? `<div style="font-size:0.85rem;color:var(--accent3);padding:8px 12px;background:rgba(86,199,123,0.06);border-radius:6px;border-left:3px solid var(--accent3);">💬 <strong>Trả lời:</strong> ${m.reply}</div>` : `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="text" id="reply-${m.id}" placeholder="Nhập câu trả lời..." style="flex:1;">
+        <button class="btn btn-green btn-sm" onclick="replyMail(${m.id})">↩️ Gửi</button>
+      </div>`}
+    </div>`).join('');
+}
+
+// =============================================
+// FLASHCARD TOPIC SHORTCUT
+// =============================================
+function setFC(el, type, topic) {
+  document.getElementById('fc-type').value = type;
+  document.getElementById('fc-topic').value = topic;
+  document.getElementById('fc-q').focus();
+}
+
+// =============================================
+// GRAMMAR GUIDE (static)
+// =============================================
 
 // =============================================
 // STUDENTS
@@ -1343,25 +1381,9 @@ function renderComments() {
   </div>`).join('');
 }
 
-async function aiComment() {
- const stuId = document.getElementById('c-student').value;
- const sesId = document.getElementById('c-session').value;
- const stu = S.students.find(s => s.id == stuId);
- const ses = S.sessions.find(s => s.id == sesId);
- if (!stu) return alert('Chọn học sinh trước!');
- const el = document.getElementById('c-ai-res');
- el.innerHTML = '<div class="ai-response"><div class="ai-header"><span class="spinner"></span> AI đang soạn...</div></div>';
- const prompt = `Bạn là giáo viên Tiếng Anh lớp 9 Việt Nam. Viết nhận xét ngắn (80-120 từ tiếng Việt) cho học sinh:
-- Tên: ${stu.name}
-- Điểm hiện tại: ${stu.score || 'chưa có'}
-- Mục tiêu: ${stu.target || '8.0'}
-- Điểm yếu: ${stu.weak || 'chưa ghi'}
-${ses ? `- Buổi học: ${ses.title} (${ses.type})` : ''}
-Nhận xét nên: khen điểm tốt, chỉ ra chỗ cần cải thiện cụ thể, động viên và nhắc ngày thi 26/05/2026.`;
- const text = await claude(prompt);
- el.innerHTML = `<div class="ai-response"><div class="ai-header">🤖 Gợi ý nhận xét</div>${text}</div>`;
- document.getElementById('c-text').value = text.replace(/<[^>]+>/g,'').trim();
-}
+// =============================================
+// GRAMMAR GUIDE (static - no AI)
+// =============================================
 
 // =============================================
 // FLASHCARDS
@@ -1437,33 +1459,6 @@ function nextFC() { fcIdx = (fcIdx + 1) % fcFiltered.length; showFC(fcIdx); }
 function prevFC() { fcIdx = (fcIdx - 1 + fcFiltered.length) % fcFiltered.length; showFC(fcIdx); }
 function jumpFC(i) { fcIdx = i; showFC(fcIdx); window.scrollTo({top: document.getElementById('fc-viewer').offsetTop - 80, behavior:'smooth'}); }
 
-async function aiGenerateFC() {
- const topic = document.getElementById('fc-ai-topic').value.trim() || 'Ngữ pháp Tiếng Anh lớp 9';
- const num = document.getElementById('fc-ai-num').value;
- const el = document.getElementById('fc-ai-res');
- el.innerHTML = '<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang tạo ' + num + ' flashcard...</div></div>';
-
- const prompt = `Tạo ${num} flashcard Tiếng Anh lớp 9 Việt Nam về chủ đề: "${topic}".
-Mục tiêu: ôn thi vào lớp 10 theo chương trình (SGK Global Success).
-Câu hỏi bằng tiếng Việt hoặc tiếng Anh (ngắn gọn), đáp án rõ ràng, có ví dụ nếu cần.
-
-Trả về JSON array (KHÔNG có gì khác ngoài JSON):
-[{"type":"grammar","topic":"${topic}","question":"...","answer":"..."},...]
-
-Loại type: "grammar", "vocab", "phrase", hoặc "pronunciation".`;
-
- const text = await claude(prompt);
- try {
-  const cards = JSON.parse(text.replace(/```json|```/g,'').trim());
-  cards.forEach(c => S.flashcards.push({ id: Date.now() + Math.random(), ...c }));
-  save(); renderFC(); updateCounts();
-  el.innerHTML = `<div class="alert alert-success">✅ Đã tạo ${cards.length} flashcard về "${topic}"!</div>`;
-  setTimeout(() => el.innerHTML = '', 4000);
- } catch(e) {
-  el.innerHTML = `<div class="ai-response"><div class="ai-header">🤖 Flashcard được tạo</div>${text}</div>`;
- }
-}
-
 // =============================================
 // GRAMMAR GUIDE
 // =============================================
@@ -1496,34 +1491,84 @@ function buildGrammarGrid() {
   </div>`).join('');
 }
 
-async function loadGrammar(topic) {
+function loadGrammar(topic) {
  const el = document.getElementById('grammar-detail');
- el.innerHTML = `<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang tải: ${topic}...</div></div>`;
  el.scrollIntoView({behavior:'smooth', block:'start'});
- await aiGrammarTopic(topic, el);
-}
-
-async function aiGrammarTopic(topic, targetEl) {
- // If called from sidebar, switch to grammar tab
- if (!targetEl) {
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-grammar').classList.add('active');
-  targetEl = document.getElementById('grammar-detail');
-  targetEl.innerHTML = `<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang tải: ${topic}...</div></div>`;
+ const data = GRAMMAR_STATIC[topic];
+ if (data) {
+  el.innerHTML = `<div class="card"><div class="card-head">📐 ${topic}</div><div style="font-size:0.88rem;line-height:1.8;color:var(--text);">${data}</div></div>`;
+ } else {
+  el.innerHTML = `<div class="card"><div class="card-head">📐 ${topic}</div><div class="alert alert-info">Nội dung đang được cập nhật. Hãy hỏi giáo viên qua <strong>Hòm thư</strong>!</div></div>`;
  }
- const prompt = `Bạn là giáo viên Tiếng Anh lớp 9 Việt Nam, dạy theo chương trình (SGK Global Success). Giải thích ngắn gọn, dễ hiểu về "${topic}" cho học sinh lớp 9 đang ôn thi vào cấp 3.
-
-Bao gồm:
-1. Công thức / Cấu trúc
-2. Cách dùng + ví dụ minh họa (tiếng Anh + dịch Việt)
-3. Lỗi sai thường gặp cần tránh
-4. 2-3 câu bài tập nhanh
-
-Dùng định dạng rõ ràng, ngắn gọn phù hợp cho học sinh lớp 9.`;
- const text = await claude(prompt);
- targetEl.innerHTML = `<div class="card"><div class="card-head">${topic}</div><div class="ai-response" style="margin-top:0;border:none;padding:0;background:none;">${text}</div></div>`;
 }
+
+const GRAMMAR_STATIC = {
+ 'Passive Voice': `<b>📌 Công thức:</b><br>
+S + am/is/are/was/were/has been/have been + V3/ed (+ by O)<br><br>
+<b>📌 Các thì thường gặp:</b><br>
+• HTĐ: <i>The book <u>is read</u> every day.</i> → Cuốn sách được đọc mỗi ngày.<br>
+• QKĐ: <i>The cake <u>was made</u> by her.</i> → Cái bánh được làm bởi cô ấy.<br>
+• HTHT: <i>The letter <u>has been sent</u>.</i> → Bức thư đã được gửi.<br><br>
+<b>⚠️ Lỗi hay gặp:</b> Quên chia "be" theo thì · Dùng V1 thay V3<br><br>
+<b>✏️ Bài tập nhanh:</b><br>
+1. She writes a letter. → A letter _____ by her. (is written)<br>
+2. They built the house. → The house _____ by them. (was built)`,
+
+ 'Conditionals I & II': `<b>📌 Loại 1 — Có thể xảy ra:</b><br>
+If + S + V (HTĐ), S + will + V<br>
+<i>If it <u>rains</u>, I <u>will stay</u> home.</i><br><br>
+<b>📌 Loại 2 — Không có thật ở hiện tại:</b><br>
+If + S + V-ed (QKĐ), S + would + V<br>
+<i>If I <u>had</u> money, I <u>would buy</u> a phone.</i><br><br>
+<b>⚠️ Lỗi hay gặp:</b> Nhầm loại 1 với loại 2 · Dùng "would" trong mệnh đề If<br><br>
+<b>✏️ Bài tập nhanh:</b><br>
+1. If she _____ (study) hard, she will pass. (studies)<br>
+2. If I _____ (be) a bird, I would fly. (were)`,
+
+ 'Reported Speech': `<b>📌 Câu trần thuật → tường thuật:</b><br>
+"I am happy." → She said (that) she <u>was</u> happy.<br><br>
+<b>📌 Lùi thì:</b> HTĐ→QKĐ · HTTD→QKTD · HTHT→QKHT · will→would · can→could<br><br>
+<b>📌 Đổi đại từ:</b> I→she/he · we→they · you→I/they<br><br>
+<b>⚠️ Lỗi hay gặp:</b> Quên lùi thì · Không đổi đại từ<br><br>
+<b>✏️ Bài tập nhanh:</b><br>
+1. "I love English." → He said _____ (that he loved English)<br>
+2. "We will come." → They said _____ (that they would come)`,
+
+ 'Relative Clauses': `<b>📌 Mệnh đề quan hệ xác định:</b><br>
+• <b>who</b> — chỉ người (làm chủ ngữ): <i>The girl <u>who sings</u> is my friend.</i><br>
+• <b>whom</b> — chỉ người (làm tân ngữ): <i>The man <u>whom I met</u> is kind.</i><br>
+• <b>which</b> — chỉ vật: <i>The book <u>which I read</u> is good.</i><br>
+• <b>that</b> — thay cả who/which<br><br>
+<b>📌 Rút gọn:</b> Bỏ who/which + đổi V→V-ing (chủ động) hoặc V3 (bị động)<br>
+<i>The boy who is running → The boy <u>running</u></i><br><br>
+<b>⚠️ Lỗi hay gặp:</b> Nhầm who/which · Không rút gọn đúng<br><br>
+<b>✏️ Bài tập:</b> The man _____ lives next door is a doctor. (who)`,
+
+ 'Wish / If only': `<b>📌 Ước hiện tại (không có thật):</b><br>
+S + wish(es) + S + V-ed (QKĐ)<br>
+<i>I wish I <u>had</u> a car.</i> (Tôi ước mình có xe hơi)<br><br>
+<b>📌 Ước quá khứ (hối tiếc):</b><br>
+S + wish(es) + S + had + V3<br>
+<i>I wish I <u>had studied</u> harder.</i><br><br>
+<b>📌 If only</b> = wish (nhấn mạnh hơn)<br><br>
+<b>⚠️ Lỗi hay gặp:</b> Dùng HTĐ sau wish · Nhầm thì<br><br>
+<b>✏️ Bài tập:</b> I can't fly. → I wish I _____ fly. (could)`,
+
+ 'Word Forms': `<b>📌 Các hậu tố thông dụng:</b><br>
+• Danh từ: -tion/-sion, -ment, -ness, -er/-or, -ity, -ance<br>
+• Tính từ: -ful, -less, -able, -ive, -al, -ous<br>
+• Trạng từ: -ly<br>
+• Động từ: -ize/-ise, -en, -fy<br><br>
+<b>📌 Ví dụ:</b><br>
+create → <i>creation (n)</i> · <i>creative (adj)</i> · <i>creatively (adv)</i><br>
+beauty → <i>beautiful (adj)</i> · <i>beautifully (adv)</i> · <i>beautify (v)</i><br><br>
+<b>⚠️ Lỗi hay gặp:</b> Nhầm từ loại theo vị trí trong câu<br><br>
+<b>✏️ Mẹo:</b> Xác định từ loại cần điền → nhìn vị trí trong câu (trước n → adj, sau be → adj/n, sau động từ → adv)`,
+};
+
+// =============================================
+// VOCAB TOPICS (static — no AI)
+// =============================================
 
 // =============================================
 // VOCAB TOPICS
@@ -1553,56 +1598,21 @@ function buildVocabTopics() {
   </div>`).join('');
 }
 
-async function loadVocab(topic, unit) {
+function loadVocab(topic, unit) {
  const el = document.getElementById('vocab-detail');
- el.innerHTML = `<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang tải từ vựng: ${topic}...</div></div>`;
  el.scrollIntoView({behavior:'smooth'});
- const prompt = `Bạn là giáo viên Tiếng Anh lớp 9 Việt Nam. Cung cấp 15-20 từ vựng quan trọng nhất của chủ đề "${topic}" (${unit}) trong SGK Tiếng Anh 9 Global Success.
-
-Mỗi từ gồm:
-- Từ (in đậm) + phiên âm IPA + từ loại
-- Nghĩa tiếng Việt
-- Ví dụ câu (tiếng Anh · dịch Việt)
-
-Cuối phần từ vựng, thêm 3-4 cụm từ/phrasal verb hay gặp liên quan.
-Dùng định dạng dễ đọc, rõ ràng.`;
- const text = await claude(prompt);
- el.innerHTML = `<div class="card"><div class="card-head">${unit} · ${topic}</div><div class="ai-response" style="margin-top:0;border:none;padding:0;background:none;">${text}</div></div>`;
+ el.innerHTML = `<div class="card">
+  <div class="card-head">📚 ${unit} · ${topic}</div>
+  <div class="alert alert-info" style="margin-bottom:12px;">📖 Chủ đề: <strong>${topic}</strong><br>Ôn từ vựng trong SGK Global Success 9, tập trung các từ hay xuất hiện trong đề thi.</div>
+  <p style="font-size:0.88rem;color:var(--muted);line-height:1.8;">
+   💡 Để học từ vựng hiệu quả:<br>
+   1. Thêm các từ vào <strong>Flashcard</strong> (tab 🃏)<br>
+   2. Ghi câu ví dụ khi thêm thẻ<br>
+   3. Ôn lại mỗi ngày 10-15 thẻ<br>
+   4. Nếu có câu hỏi, gửi qua <strong>Hòm thư 📬</strong>
+  </p>
+ </div>`;
 }
-
-// =============================================
-// AI ASSISTANT
-// =============================================
-function setQ(el) {
- document.getElementById('ai-q').value = el.textContent.trim();
-}
-
-async function askAI() {
- const q = document.getElementById('ai-q').value.trim();
- if (!q) return;
- const el = document.getElementById('ai-main-res');
- const btn = document.getElementById('ai-send-btn');
- el.innerHTML = '<div class="ai-response"><div class="ai-header"><span class="spinner"></span> Đang xử lý...</div></div>';
- btn.disabled = true;
-
- const sys = `Bạn là giáo viên Tiếng Anh lớp 9 Việt Nam, chuyên ôn thi vào cấp 3 ngày 26/05/2026. Chương trình , SGK Global Success lớp 9 (THCS).
-
-Cấu trúc đề thi năm 2026 gồm 40 câu, 4 phần:
-- Phần A (4 câu, 1đ): Ngữ âm — phát âm, trọng âm
-- Phần B (12 câu, 3đ): Từ vựng, ngữ pháp, giao tiếp
-- Phần C (12 câu, 3đ): Đọc điền từ + Đọc hiểu trả lời câu hỏi
-- Phần D (12 câu, 4đ): Viết — chia từ, viết cụm từ, viết câu dùng cấu trúc
-
-Trả lời bằng tiếng Việt, rõ ràng, dùng ví dụ tiếng Anh kèm dịch Việt.`;
-
- const text = await claude(sys + '\n\nCâu hỏi: ' + q);
- el.innerHTML = `<div class="ai-response"><div class="ai-header">🤖 Trả lời</div>${text}</div>`;
- btn.disabled = false;
-}
-
-// =============================================
-// DASHBOARD
-// =============================================
 function renderDashboard() {
  updateCounts();
  const dsEl = document.getElementById('db-students');
@@ -1629,27 +1639,6 @@ function renderDashboard() {
     <div class="session-meta"><span>${fmtDate(s.date)}</span><span>${s.type}</span></div>
     <div class="session-title-text">${s.title}</div>
    </div>`).join('');
- }
-}
-
-// =============================================
-// CLAUDE API
-// =============================================
-async function claude(prompt) {
- try {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-   method: 'POST',
-   headers: { 'Content-Type': 'application/json' },
-   body: JSON.stringify({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 1000,
-    messages: [{ role: 'user', content: prompt }]
-   })
-  });
-  const d = await res.json();
-  return d.content?.[0]?.text || ('Lỗi: ' + JSON.stringify(d));
- } catch(e) {
-  return 'Lỗi kết nối. Kiểm tra API.';
  }
 }
 
